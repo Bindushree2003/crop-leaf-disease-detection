@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${disease.name + ' - Crop Disease Detection'}">Disease Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-leaf"></i> CropHealth
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/analyze">Analyze</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/diseases">Diseases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history">History</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item"><a href="/diseases">Diseases</a></li>
+                <li class="breadcrumb-item active" th:text="${disease.name}">Disease Name</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow">
+                    <div class="card-header bg-danger text-white py-3">
+                        <h3 class="mb-0">
+                            <i class="bi bi-bug"></i> 
+                            <span th:text="${disease.name}">Disease Name</span>
+                        </h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge bg-success mb-4" th:text="${disease.cropType}">Crop Type</span>
+
+                        <h5><i class="bi bi-exclamation-triangle text-warning"></i> Symptoms</h5>
+                        <p class="mb-4" th:text="${disease.symptoms}">Symptoms description</p>
+
+                        <h5><i class="bi bi-prescription2 text-success"></i> Treatment</h5>
+                        <p class="mb-4" th:text="${disease.treatment}">Treatment description</p>
+
+                        <h5 th:if="${disease.prevention}">
+                            <i class="bi bi-shield-check text-info"></i> Prevention
+                        </h5>
+                        <p th:if="${disease.prevention}" th:text="${disease.prevention}">Prevention tips</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow">
+                    <div class="card-header bg-success text-white">
+                        <i class="bi bi-lightning"></i> Quick Actions
+                    </div>
+                    <div class="card-body">
+                        <a href="/analyze" class="btn btn-success w-100 mb-3">
+                            <i class="bi bi-upload"></i> Analyze Your Crop
+                        </a>
+                        <a href="/diseases" class="btn btn-outline-success w-100">
+                            <i class="bi bi-arrow-left"></i> Back to Diseases
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">
+                <i class="bi bi-leaf"></i> Crop Disease Detection System | 
+                Developed by <strong>Bindushree G</strong>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result - Crop Disease Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .result-card {
+            border: none;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-radius: 20px;
+        }
+        .disease-header {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 30px;
+        }
+        .disease-header.healthy {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        .confidence-badge {
+            font-size: 1.5rem;
+            padding: 10px 25px;
+            border-radius: 50px;
+        }
+        .feature-bar {
+            height: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-leaf"></i> CropHealth
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/analyze">Analyze</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/diseases">Diseases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history">History</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Result Card -->
+                <div class="card result-card">
+                    <div class="disease-header" th:classappend="${disease.name == 'Healthy Leaf'} ? 'healthy' : ''">
+                        <div class="text-center">
+                            <i class="bi bi-clipboard-check fs-1 mb-3"></i>
+                            <h2 class="mb-3">Analysis Complete</h2>
+                            <h3 th:text="${disease.name}">Disease Name</h3>
+                            <span class="badge bg-light text-dark confidence-badge mt-3">
+                                <i class="bi bi-graph-up"></i> 
+                                <span th:text="${confidence + '% Confidence'}">90% Confidence</span>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <!-- File Info -->
+                        <div class="alert alert-info">
+                            <i class="bi bi-image"></i> 
+                            Analyzed Image: <strong th:text="${imageName}">image.jpg</strong>
+                        </div>
+
+                        <!-- Color Analysis -->
+                        <h5 class="mb-3"><i class="bi bi-palette text-success"></i> Color Analysis</h5>
+                        <div class="mb-4">
+                            <div class="mb-2">
+                                <span>Green (Healthy):</span>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success feature-bar" 
+                                         th:style="'width: ' + ${features.greenPercent} + '%'"
+                                         th:text="${#numbers.formatDecimal(features.greenPercent, 1, 1) + '%'}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <span>Brown (Disease):</span>
+                                <div class="progress">
+                                    <div class="progress-bar bg-warning feature-bar" 
+                                         th:style="'width: ' + ${features.brownPercent} + '%'"
+                                         th:text="${#numbers.formatDecimal(features.brownPercent, 1, 1) + '%'}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <span>Yellow (Disease):</span>
+                                <div class="progress">
+                                    <div class="progress-bar bg-info feature-bar" 
+                                         th:style="'width: ' + ${features.yellowPercent} + '%'"
+                                         th:text="${#numbers.formatDecimal(features.yellowPercent, 1, 1) + '%'}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <span>Red (Rust):</span>
+                                <div class="progress">
+                                    <div class="progress-bar bg-danger feature-bar" 
+                                         th:style="'width: ' + ${features.redPercent} + '%'"
+                                         th:text="${#numbers.formatDecimal(features.redPercent, 1, 1) + '%'}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Disease Details -->
+                        <div th:if="${disease.name != 'Healthy Leaf'}">
+                            <h5 class="mb-3"><i class="bi bi-info-circle text-danger"></i> Disease Information</h5>
+                            
+                            <div class="card mb-3">
+                                <div class="card-header bg-warning text-dark">
+                                    <i class="bi bi-exclamation-triangle"></i> Symptoms
+                                </div>
+                                <div class="card-body" th:text="${disease.symptoms}">
+                                    Symptoms description
+                                </div>
+                            </div>
+
+                            <div class="card mb-3">
+                                <div class="card-header bg-success text-white">
+                                    <i class="bi bi-prescription2"></i> Treatment
+                                </div>
+                                <div class="card-body" th:text="${disease.treatment}">
+                                    Treatment description
+                                </div>
+                            </div>
+
+                            <div class="card mb-3" th:if="${disease.prevention}">
+                                <div class="card-header bg-info text-white">
+                                    <i class="bi bi-shield-check"></i> Prevention
+                                </div>
+                                <div class="card-body" th:text="${disease.prevention}">
+                                    Prevention tips
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Healthy Leaf Message -->
+                        <div th:if="${disease.name == 'Healthy Leaf'}" class="alert alert-success">
+                            <i class="bi bi-check-circle fs-4"></i>
+                            <strong>Great news!</strong> Your crop leaf appears to be healthy. 
+                            Continue with regular care and monitoring.
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-3 mt-4">
+                            <a href="/analyze" class="btn btn-success">
+                                <i class="bi bi-upload"></i> Analyze Another
+                            </a>
+                            <a href="/diseases" class="btn btn-outline-success">
+                                <i class="bi bi-book"></i> Browse Diseases
+                            </a>
+                            <a href="/history" class="btn btn-outline-secondary">
+                                <i class="bi bi-clock-history"></i> View History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">
+                <i class="bi bi-leaf"></i> Crop Disease Detection System | 
+                Developed by <strong>Bindushree G</strong>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
